@@ -2,6 +2,11 @@ package pl.kolopa.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -22,6 +27,12 @@ public class KolopaClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Cfg.load();
+        // Własna czcionka w całej grze (menu, ekwipunek, czat, HUD). Pakiet można wyłączyć w menu Paczki zasobów.
+        try {
+            FabricLoader.getInstance().getModContainer("kolopa_client").ifPresent(c ->
+                ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath("kolopa_client", "kolopa_font"), c,
+                    Component.literal("KOLOPA Font"), ResourcePackActivationType.DEFAULT_ENABLED));
+        } catch (Throwable t) { System.err.println("[KOLOPA] czcionka: " + t); }
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.kolopa_client.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "KOLOPA Client"));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.kolopa_client.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "KOLOPA Client"));
         ClientTickEvents.END_CLIENT_TICK.register(KolopaClient::tick);
